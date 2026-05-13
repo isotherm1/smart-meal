@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍔 智能美食推荐指南</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+
+        :root {
+            --primary: #FF6B6B;
+            --primary-hover: #FF5252;
+            --secondary: #FECA57;
+            --bg-gradient: linear-gradient(135deg, #FFEFBA 0%, #FFFFFF 100%);
+            --text-dark: #2D3436;
+            --text-light: #636E72;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --shadow: 0 15px 35px rgba(0,0,0,0.08);
+            --border-radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* 动态背景装饰 */
+        .bg-shape {
+            position: fixed;
+            z-index: -1;
+            filter: blur(60px);
+            opacity: 0.6;
+            animation: float 10s infinite ease-in-out alternate;
+        }
+        .shape1 { width: 300px; height: 300px; background: #FF9A9E; border-radius: 50%; top: -50px; left: -50px; }
+        .shape2 { width: 400px; height: 400px; background: #FECFEF; border-radius: 50%; bottom: -100px; right: -100px; animation-delay: -5s; }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(30px) scale(1.05); }
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 30px;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 30px;
+            font-size: 2rem;
+            font-family: 'ZCOOL KuaiLe', cursive;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(255, 107, 107, 0.2);
+        }
+
+        /* 互动式导航栏 */
+        .nav-tabs {
+            display: flex;
+            position: relative;
+            margin-bottom: 30px;
+            background: #F1F2F6;
+            border-radius: 30px;
+            padding: 5px;
+        }
+
+        .nav-glider {
+            position: absolute;
+            height: calc(100% - 10px);
+            width: calc(33.33% - 5px);
+            background: #fff;
+            border-radius: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 0;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            background: none;
+            color: var(--text-light);
+            z-index: 2;
+            transition: color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .tab.active {
+            color: var(--primary);
+        }
+
+        /* 表单与输入框美化 */
+        .form-section {
+            display: none;
+            animation: slideUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .form-section.active { display: block; }
+
+        @keyframes slideUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        label i { margin-right: 5px; font-style: normal; }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 14px 15px;
+            border: 2px solid #E0E6ED;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #FAFBFC;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(254, 202, 87, 0.2);
+        }
+
+        /* 标签云交互 */
+        .shortcut-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag {
+            padding: 8px 16px;
+            background-color: #F1F2F6;
+            color: var(--text-light);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            user-select: none;
+        }
+
+        .tag:hover {
+            transform: scale(1.05);
+            background-color: #E0E6ED;
+        }
+
+        .tag.selected {
+            background-color: #FFF0F0;
+            color: var(--primary);
+            border-color: var(--primary);
+            font-weight: bold;
+            transform: scale(1.05);
+        }
+
+        /* 炫酷按钮 */
+        button.submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, #FF9A9E 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button.submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        button.submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* 加载动画 */
+        .loader-container {
+            display: none;
+            text-align: center;
+            padding: 30px 0;
+        }
+        .cooking-loader {
+            font-size: 3rem;
+            display: inline-block;
+            animation: bounce 0.5s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-15px) scale(1.1); }
+        }
+
+        /* 结果展示卡片 */
+        .result-area { display: none; margin-top: 20px; }
+
+        .meal-card {
+            background: #fff;
+            border: 2px solid #F1F2F6;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            position: relative;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .meal-card:hover {
+            border-color: var(--secondary);
+            box-shadow: 0 8px 25px rgba(254, 202, 87, 0.2);
+            transform: translateX(5px);
+        }
+
+        .meal-time-badge {
+            display: inline-block;
+            background: var(--secondary);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            align-self: flex-start;
+        }
+
+        .meal-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meal-details {
+            display: flex;
+            gap: 15px;
+            font-size: 0.95rem;
+            color: var(--text-light);
+            background: #FAFBFC;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .meal-hint {
+            color: var(--primary);
+            font-size: 0.9rem;
+            background: #FFF0F0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+            border-left: 3px solid var(--primary);
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #1DD1A1 0%, #10AC84 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(29, 209, 161, 0.2);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 14px;
+            background: #fff;
+            border: 2px solid #E0E6ED;
+            color: var(--text-light);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--text-dark);
+            color: var(--text-dark);
+        }
+
+        /* 盲盒老虎机动画 */
+        .roulette-box {
+            background: #2D3436;
+            color: #FECA57;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 20px 0;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            display: none;
+            overflow: hidden;
+            height: 100px;
+            position: relative;
+        }
+
+        .roulette-text {
+            position: absolute;
+            width: 100%;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'ZCOOL KuaiLe', cursive;
+        }
+
+        .error-msg {
+            background: #FFF0F0;
+            color: var(--primary);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+            font-weight: bold;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        /* 菜单列表样式优化 */
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px dashed #E0E6ED;
+            transition: background 0.2s;
+        }
+        .menu-item:hover { background: #FAFBFC; }
+        .menu-item:last-child { border-bottom: none; }
+        
+        /* 撒花画布 */
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shape shape1"></div>
+    <div class="bg-shape shape2"></div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        <h1>🍱 今天吃什么？</h1>
+
+        <div class="nav-tabs">
+            <div class="nav-glider" id="navGlider"></div>
+            <button class="tab active" onclick="switchTab('dailyPlan', 0)">一日三餐</button>
+            <button class="tab" onclick="switchTab('singleMeal', 1)">盲盒单餐</button>
+            <button class="tab" onclick="switchTab('menuList', 2)">菜单库</button>
+        </div>
+
+        <!-- 一日三餐表单 -->
+        <div id="dailyPlan" class="form-section active">
+            <div class="input-group">
+                <label><i>💰</i> 每日总预算 (元) *</label>
+                <input type="number" id="dailyBudget" placeholder="输入预算，如: 50" required>
+            </div>
+            <div class="input-group">
+                <label><i>🔥</i> 目标总热量 (kcal) [选填]</label>
+                <input type="number" id="dailyCalories" placeholder="如: 1500 (留空则不限)">
+            </div>
+            
+            <div class="input-group">
+                <label><i>👅</i> 偏好口味</label>
+                <div class="shortcut-tags" id="dailyTasteTags">
+                    <span class="tag selected" onclick="selectTag(this, 'dailyTaste')">任意</span>
+                    <span class="tag" onclick="selectTag(this, 'dailyTaste')">咸</span>
+                    <span class="tag" onclick="selectTag(this, 'dailyTaste')">辣</span>
+                    <span class="tag" onclick="selectTag(this, 'dailyTaste')">清淡</span>
+                    <span class="tag" onclick="selectTag(this, 'dailyTaste')">酸甜</span>
+                </div>
+                <input type="hidden" id="dailyTaste" value="任意">
+            </div>
+
+            <div class="input-group">
+                <label><i>🚫</i> 忌口食材 (可多选)</label>
+                <div class="shortcut-tags" id="dailyForbidTags">
+                    <span class="tag selected" onclick="toggleForbidTag(this)">无</span>
+                    <span class="tag" onclick="toggleForbidTag(this)">辣</span>
+                    <span class="tag" onclick="toggleForbidTag(this)">鸡蛋</span>
+                    <span class="tag" onclick="toggleForbidTag(this)">葱</span>
+                    <span class="tag" onclick="toggleForbidTag(this)">青椒</span>
+                </div>
+                <input type="text" id="dailyForbidInput" placeholder="其他自定义忌口，用逗号分隔" style="margin-top: 10px;">
+            </div>
+
+            <button class="submit-btn" onclick="triggerGenerateDaily()">✨ 一键生成完美计划</button>
+            <p id="dailyError" class="error-msg"></p>
+            
+            <div class="loader-container" id="dailyLoader">
+                <div class="cooking-loader">🍳</div>
+                <p style="color: var(--text-light); margin-top: 10px;">大厨正在为您拼命搭配中...</p>
+            </div>
+            
+            <div id="dailyResult" class="result-area"></div>
+        </div>
+
+        <!-- 单餐盲盒表单 -->
+        <div id="singleMeal" class="form-section">
+            <div class="input-group">
+                <label><i>💰</i> 这一顿的预算 (元) *</label>
+                <input type="number" id="singleBudget" placeholder="输入预算，如: 20" required>
+            </div>
+            <div class="input-group">
+                <label><i>🔥</i> 热量上限 (kcal) [选填]</label>
+                <input type="number" id="singleCalories" placeholder="如: 600 (留空则不限)">
+            </div>
+            
+             <div class="input-group">
+                <label><i>👅</i> 偏好口味</label>
+                <div class="shortcut-tags">
+                    <span class="tag selected" onclick="selectTag(this, 'singleTaste')">任意</span>
+                    <span class="tag" onclick="selectTag(this, 'singleTaste')">咸</span>
+                    <span class="tag" onclick="selectTag(this, 'singleTaste')">辣</span>
+                    <span class="tag" onclick="selectTag(this, 'singleTaste')">清淡</span>
+                    <span class="tag" onclick="selectTag(this, 'singleTaste')">酸甜</span>
+                </div>
+                <input type="hidden" id="singleTaste" value="任意">
+            </div>
+
+            <div class="input-group">
+                <label><i>🚫</i> 忌口食材 (可多选)</label>
+                <div class="shortcut-tags">
+                    <span class="tag selected" onclick="toggleForbidTag(this, 'single')">无</span>
+                    <span class="tag" onclick="toggleForbidTag(this, 'single')">辣</span>
+                    <span class="tag" onclick="toggleForbidTag(this, 'single')">鸡蛋</span>
+                    <span class="tag" onclick="toggleForbidTag(this, 'single')">葱</span>
+                    <span class="tag" onclick="toggleForbidTag(this, 'single')">青椒</span>
+                </div>
+                <input type="text" id="singleForbidInput" placeholder="其他自定义忌口，用逗号分隔" style="margin-top: 10px;">
+            </div>
+
+            <button class="submit-btn" id="blindBoxBtn" onclick="triggerSingleMeal()">🎲 抽取盲盒推荐</button>
+            <p id="singleError" class="error-msg"></p>
+            
+            <!-- 老虎机动画区 -->
+            <div class="roulette-box" id="rouletteBox">
+                <div class="roulette-text" id="rouletteText">准备抽取...</div>
+            </div>
+
+            <div id="singleResult" class="result-area"></div>
+        </div>
+
+        <!-- 菜单列表 -->
+        <div id="menuList" class="form-section">
+            <h3 style="color:var(--text-dark); margin-bottom:15px; border-bottom: 2px solid var(--secondary); padding-bottom:10px;">📋 本店隐藏菜单</h3>
+            <div id="menuContainer"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // === 数据源 (复刻 Python 代码) ===
+        const meals_db = [
+            {name: "鸡蛋灌饼", category: "Breakfast", categoryName:"早餐", icon: "🌯", price: 5, calories: 400, taste: "咸", ingredients: ["鸡蛋", "面粉", "葱"], removable: ["葱"]},
+            {name: "豆浆包子", category: "Breakfast", categoryName:"早餐", icon: "🥟", price: 6, calories: 300, taste: "清淡", ingredients: ["黄豆", "猪肉", "面粉"], removable: []},
+            {name: "黄焖鸡米饭", category: "Lunch", categoryName:"午餐", icon: "🥘", price: 18, calories: 700, taste: "咸", ingredients: ["鸡肉", "青椒", "米饭"], removable: ["青椒"]},
+            {name: "番茄鸡蛋面", category: "Lunch", categoryName:"午餐", icon: "🍜", price: 12, calories: 500, taste: "酸甜", ingredients: ["番茄", "鸡蛋", "面条"], removable: ["番茄"]},
+            {name: "麻辣拌", category: "Lunch", categoryName:"午餐", icon: "🍲", price: 16, calories: 600, taste: "辣", ingredients: ["丸子", "蔬菜", "宽粉"], removable: ["辣"]},
+            {name: "鸡胸肉沙拉", category: "Dinner", categoryName:"晚餐", icon: "🥗", price: 22, calories: 350, taste: "清淡", ingredients: ["鸡胸肉", "生菜", "玉米"], removable: []},
+            {name: "牛肉炒饭", category: "Dinner", categoryName:"晚餐", icon: "🍛", price: 15, calories: 650, taste: "咸", ingredients: ["牛肉", "米饭", "葱"], removable: ["葱"]},
+            {name: "减脂水煮菜", category: "Dinner", categoryName:"晚餐", icon: "🥦", price: 10, calories: 200, taste: "清淡", ingredients: ["白菜", "豆腐", "蘑菇"], removable: []}
+        ];
+
+        // === UI 交互逻辑 ===
+        function switchTab(tabId, index) {
+            document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // 滑动动画
+            const glider = document.getElementById('navGlider');
+            glider.style.transform = `translateX(${index * 100}%)`;
+
+            if(tabId === 'menuList') renderMenu();
+        }
+
+        function selectTag(element, inputId) {
+            const siblings = element.parentElement.children;
+            for(let el of siblings) el.classList.remove('selected');
+            element.classList.add('selected');
+            document.getElementById(inputId).value = element.innerText;
+        }
+
+        function toggleForbidTag(element) {
+            if(element.innerText === '无') {
+                const siblings = element.parentElement.children;
+                for(let el of siblings) el.classList.remove('selected');
+                element.classList.add('selected');
+                return;
+            }
+            element.parentElement.children[0].classList.remove('selected');
+            element.classList.toggle('selected');
+            
+            let hasSelection = Array.from(element.parentElement.children).some(el => el.classList.contains('selected'));
+            if(!hasSelection) {
+                element.parentElement.children[0].classList.add('selected');
+            }
+        }
+
+        // 获取忌口数据
+        function getForbiddenList(containerId, inputId) {
+            let forbidden = [];
+            const tags = document.getElementById(containerId).querySelectorAll('.tag.selected');
+            tags.forEach(tag => { if(tag.innerText !== '无') forbidden.push(tag.innerText); });
+            const customInput = document.getElementById(inputId).value;
+            if(customInput) forbidden = forbidden.concat(customInput.split(',').map(s => s.trim()).filter(s => s));
+            return forbidden;
+        }
+
+        // === 核心过滤算法 ===
+        function filterMeals(budget, taste, forbiddenFoods, maxCalories) {
+            let result = [];
+            for (let meal of meals_db) {
+                if (meal.price > budget) continue;
+                if (maxCalories && meal.calories > maxCalories) continue;
+                if (taste !== "任意" && meal.taste !== taste) continue;
+
+                let forbiddenDetected = false;
+                let removableMatch = [];
+
+                if (forbiddenFoods.length > 0) {
+                    for (let forbid of forbiddenFoods) {
+                        if (meal.ingredients.includes(forbid)) {
+                            if (meal.removable.includes(forbid)) removableMatch.push(forbid);
+                            else { forbiddenDetected = true; break; }
+                        }
+                        if (forbid === meal.taste && !meal.removable.includes(forbid)) {
+                            forbiddenDetected = true; break;
+                        }
+                    }
+                }
+
+                if (forbiddenDetected) continue;
+
+                let mealCopy = JSON.parse(JSON.stringify(meal));
+                if (removableMatch.length > 0) mealCopy.removable_hint = `点餐时记得跟老板说: 不要${removableMatch.join('、')}哦！`;
+                result.push(mealCopy);
+            }
+            return result;
+        }
+
+        // === 一日三餐功能 ===
+        function triggerGenerateDaily() {
+            document.getElementById('dailyError').style.display = 'none';
+            document.getElementById('dailyResult').style.display = 'none';
+            
+            // 简单的表单校验
+            const budget = parseFloat(document.getElementById('dailyBudget').value);
+            if(isNaN(budget)) {
+                showError('dailyError', "⚠️ 请先输入每日总预算哦！");
+                return;
+            }
+
+            // 播放烹饪加载动画，增强互动感
+            document.getElementById('dailyLoader').style.display = 'block';
+            
+            setTimeout(() => {
+                document.getElementById('dailyLoader').style.display = 'none';
+                generateDailyPlan(budget);
+            }, 800); // 假装在云端计算800ms
+        }
+
+        function generateDailyPlan(budget) {
+            const maxCal = document.getElementById('dailyCalories').value ? parseFloat(document.getElementById('dailyCalories').value) : null;
+            const taste = document.getElementById('dailyTaste').value;
+            const forbidden = getForbiddenList('dailyForbidTags', 'dailyForbidInput');
+
+            const maxMealBudget = budget * 0.6;
+            const filtered = filterMeals(maxMealBudget, taste, forbidden, null);
+
+            let breakfasts = filtered.filter(m => m.category === 'Breakfast');
+            let lunches = filtered.filter(m => m.category === 'Lunch');
+            let dinners = filtered.filter(m => m.category === 'Dinner');
+
+            if (!breakfasts.length || !lunches.length || !dinners.length) {
+                showError('dailyError', "🥺 要求太苛刻啦，某个时段找不到吃的，放宽点条件吧！");
+                return;
+            }
+
+            let bestPlan = null;
+            for(let i = 0; i < 200; i++) {
+                let b = breakfasts[Math.floor(Math.random() * breakfasts.length)];
+                let l = lunches[Math.floor(Math.random() * lunches.length)];
+                let d = dinners[Math.floor(Math.random() * dinners.length)];
+
+                if (b.price + l.price + d.price <= budget) {
+                    if (maxCal === null || (b.calories + l.calories + d.calories) <= maxCal) {
+                        bestPlan = [b, l, d]; break;
+                    }
+                }
+            }
+
+            if (!bestPlan) {
+                showError('dailyError', "💸 按照您的要求算不出搭配，可能是预算太低啦！");
+                return;
+            }
+
+            renderDailyResult(bestPlan);
+        }
+
+        function renderDailyResult(plan) {
+            const resultEl = document.getElementById('dailyResult');
+            let totalPrice = plan.reduce((sum, m) => sum + m.price, 0);
+            let totalCal = plan.reduce((sum, m) => sum + m.calories, 0);
+
+            let html = `<div class="summary">✨ 搞定！总计花费: ¥${totalPrice} | 摄入热量: ${totalCal} kcal ✨</div>`;
+            plan.forEach(meal => {
+                html += `
+                    <div class="meal-card">
+                        <span class="meal-time-badge">${meal.categoryName}</span>
+                        <div class="meal-title">${meal.icon} ${meal.name}</div>
+                        <div class="meal-details">
+                            <span>💰 ¥${meal.price}</span>
+                            <span>🔥 ${meal.calories} kcal</span>
+                            <span>👅 ${meal.taste}</span>
+                        </div>
+                        ${meal.removable_hint ? `<div class="meal-hint">💡 ${meal.removable_hint}</div>` : ''}
+                    </div>
+                `;
+            });
+            
+            html += `
+                <div class="action-btns">
+                    <button class="submit-btn" style="flex:2; margin-top:0;" onclick="triggerGenerateDaily()">🔄 换一套</button>
+                    <button class="btn-secondary" onclick="shootConfetti(); alert('安排上啦，按时吃饭哦！')">✅ 就这套了</button>
+                </div>
+            `;
+            resultEl.innerHTML = html;
+            resultEl.style.display = 'block';
+        }
+
+        // === 单餐盲盒老虎机功能 ===
+        let singleCandidates = [];
+        let singleIndex = 0;
+
+        function triggerSingleMeal() {
+            const errorEl = document.getElementById('singleError');
+            errorEl.style.display = 'none';
+            document.getElementById('singleResult').style.display = 'none';
+
+            if(singleCandidates.length === 0) {
+                const budget = parseFloat(document.getElementById('singleBudget').value);
+                if(isNaN(budget)) {
+                    showError('singleError', "⚠️ 请输入吃这顿饭的预算哦！");
+                    return;
+                }
+                const maxCal = document.getElementById('singleCalories').value ? parseFloat(document.getElementById('singleCalories').value) : null;
+                const taste = document.getElementById('singleTaste').value;
+                const tagsContainer = document.querySelectorAll('#singleMeal .shortcut-tags')[1];
+                let forbidden = [];
+                tagsContainer.querySelectorAll('.tag.selected').forEach(tag => { if(tag.innerText !== '无') forbidden.push(tag.innerText); });
+                const customInput = document.getElementById('singleForbidInput').value;
+                if(customInput) forbidden = forbidden.concat(customInput.split(',').map(s => s.trim()).filter(s => s));
+
+                singleCandidates = filterMeals(budget, taste, forbidden, maxCal);
+                if (singleCandidates.length === 0) {
+                    showError('singleError', "😭 找不到符合条件的食物，请放宽条件~");
+                    return;
+                }
+                singleCandidates.sort(() => Math.random() - 0.5);
+                singleIndex = 0;
+            }
+
+            if(singleIndex >= singleCandidates.length) {
+                showError('singleError', "🙃 已经全部推荐过了，您可真挑剔！修改条件再来吧。");
+                singleCandidates = []; 
+                return;
+            }
+
+            // 播放老虎机滚动动画
+            document.getElementById('blindBoxBtn').style.display = 'none';
+            const rBox = document.getElementById('rouletteBox');
+            const rText = document.getElementById('rouletteText');
+            rBox.style.display = 'block';
+            
+            let rollCount = 0;
+            let rollInterval = setInterval(() => {
+                const randomMeal = meals_db[Math.floor(Math.random() * meals_db.length)];
+                rText.innerText = `${randomMeal.icon} ${randomMeal.name}`;
+                rollCount++;
+                
+                if(rollCount > 15) {
+                    clearInterval(rollInterval);
+                    const finalMeal = singleCandidates[singleIndex];
+                    singleIndex++;
+                    rText.innerText = `🎉 ${finalMeal.icon} ${finalMeal.name} 🎉`;
+                    rBox.style.boxShadow = "inset 0 0 20px rgba(254, 202, 87, 0.8)";
+                    
+                    setTimeout(() => {
+                        rBox.style.display = 'none';
+                        rBox.style.boxShadow = "inset 0 0 20px rgba(0,0,0,0.5)";
+                        renderSingleResult(finalMeal);
+                    }, 800);
+                }
+            }, 50);
+        }
+
+        function renderSingleResult(meal) {
+            const resultEl = document.getElementById('singleResult');
+            let html = `
+                <div class="summary" style="background: linear-gradient(135deg, var(--primary) 0%, #FF9A9E 100%);">命运的安排就是它了！</div>
+                <div class="meal-card" style="border-color: var(--primary);">
+                    <div class="meal-title" style="justify-content: center; font-size: 1.8rem; margin: 10px 0;">${meal.icon} ${meal.name}</div>
+                    <div class="meal-details" style="justify-content: center; background: #FFF0F0;">
+                        <span style="color:var(--primary); font-weight:bold;">💰 ¥${meal.price}</span>
+                        <span>🔥 ${meal.calories} kcal</span>
+                        <span>👅 ${meal.taste}</span>
+                    </div>
+                    ${meal.removable_hint ? `<div class="meal-hint" style="text-align:center; margin-top:10px;">💡 ${meal.removable_hint}</div>` : ''}
+                </div>
+                <div class="action-btns">
+                    <button class="btn-secondary" onclick="triggerSingleMeal()">😒 不喜欢，重抽</button>
+                    <button class="submit-btn" style="margin-top:0;" onclick="acceptSingleMeal()">😍 就吃这个！</button>
+                </div>
+            `;
+            resultEl.innerHTML = html;
+            resultEl.style.display = 'block';
+        }
+
+        function acceptSingleMeal() {
+            shootConfetti();
+            document.getElementById('singleResult').innerHTML = `
+                <div class="summary" style="background: linear-gradient(135deg, #1DD1A1 0%, #10AC84 100%); padding: 30px; font-size: 1.2rem;">
+                    🎉 决定了！快去享受美食吧！<br>
+                    <span style="font-size:3rem; display:block; margin-top:10px;">🏃‍♂️💨</span>
+                </div>
+                <button class="btn-secondary" style="width:100%; margin-top:15px;" onclick="resetSingle()">返回继续抽</button>
+            `;
+            singleCandidates = [];
+        }
+
+        function resetSingle() {
+            document.getElementById('singleResult').style.display = 'none';
+            document.getElementById('blindBoxBtn').style.display = 'block';
+            singleCandidates = [];
+        }
+
+        // === 菜单渲染 ===
+        function renderMenu() {
+            const container = document.getElementById('menuContainer');
+            let html = '';
+            meals_db.forEach(m => {
+                let removableStr = m.removable.length > 0 ? `<div style="color:var(--primary); font-size: 0.8rem; margin-top:5px;">可移除: ${m.removable.join('、')}</div>` : '';
+                html += `
+                    <div class="menu-item">
+                        <div>
+                            <div style="font-weight:bold; font-size:1.1rem; color:var(--text-dark);">${m.icon} ${m.name}</div>
+                            <div style="color:var(--text-light); font-size: 0.85rem; margin-top:4px;">${m.categoryName} | ${m.taste} | ${m.calories}kcal</div>
+                            ${removableStr}
+                        </div>
+                        <div style="font-weight:bold; color:var(--secondary); font-size:1.2rem;">¥${m.price}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function showError(elementId, msg) {
+            const el = document.getElementById(elementId);
+            el.innerText = msg;
+            el.style.display = 'block';
+            el.style.animation = 'popIn 0.3s';
+        }
+
+        // === 简易庆祝撒花特效 (Confetti Canvas) ===
+        function shootConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const particles = [];
+            const colors = ['#FF6B6B', '#FECA57', '#1DD1A1', '#54A0FF', '#FF9A9E'];
+
+            for(let i=0; i<100; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2 + 100,
+                    r: Math.random() * 6 + 4,
+                    dx: Math.random() * 20 - 10,
+                    dy: Math.random() * -20 - 5,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                ctx.clearRect(0,0, canvas.width, canvas.height);
+                let active = false;
+                particles.forEach(p => {
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    p.dy += 0.8; // gravity
+                    if(p.y < canvas.height) active = true;
+                    
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                });
+                if(!active) ctx.clearRect(0,0, canvas.width, canvas.height);
+            }
+            animate();
+            setTimeout(() => { ctx.clearRect(0,0, canvas.width, canvas.height); }, 3000);
+        }
+    </script>
+</body>
+</html>
